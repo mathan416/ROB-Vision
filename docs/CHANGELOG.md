@@ -1,10 +1,5 @@
 # R.O.B. Vision changelog
 
-## Unreleased
-
-- Installing R.O.B. Vision on a RetroPie console that already has VirtualGlove now assigns VirtualGlove to Player 1 instead of leaving it without a player. Buddy stays on Player 2.
-- Starting the UNO Q now also removes an old App Lab base image that lost its name during an App Lab update. Clean-up looked for images by name, so one could stay behind and take up about 900 MB of the small system disk. Images still in use, and images built on top of the base image, are kept.
-
 ## 0.4.3 - 2026-11-24
 
 - Bundle Controller Router 0.4.1. The UNO Q runs R.O.B. Vision, VirtualGlove and the Controller Router page on the App Lab base image that App Lab itself uses (python-apps-base 0.13.2 today). Older copies of that image are removed when the services start, which frees about 900 MB on the UNO Q's system disk. See the [0.4.3 release notes](RELEASE_NOTES_0.4.3.md).
@@ -13,6 +8,9 @@
 - The Uno Q installer installs the boot-order and console-halt helpers itself, asking for the arduino password through `sudo`, as VirtualGlove's installer does. It still prints the `NEXT` command when it cannot ask.
 - Controller Router 0.4.1 refuses a second Router installation while one is running, so R.O.B. Vision and VirtualGlove upgrades on the same Uno Q can no longer interleave.
 - Controller Router no longer copies retired files or old `.before-…` backup copies into the installed Router, and removes any it finds there.
+- Updated 2026-12-22: Installing R.O.B. Vision on a RetroPie console that already has VirtualGlove now assigns VirtualGlove to Player 1 instead of leaving it without a player. Buddy stays on Player 2.
+- Updated 2026-12-22: Starting the UNO Q now also removes an old App Lab base image that lost its name during an App Lab update. Clean-up looked for images by name, so one could stay behind and take up about 900 MB of the small system disk. Images still in use, and images built on top of the base image, are kept.
+- Updated 2026-12-22: Controller Router no longer leaves hidden `.connections.json.*` temporary files on the UNO Q.
 
 ## 0.4.2 - 2026-11-19
 
