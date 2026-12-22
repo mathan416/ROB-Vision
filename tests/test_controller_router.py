@@ -54,6 +54,14 @@ class ControllerRouterTests(unittest.TestCase):
                           for item in config["players"]],
                          [(1, ["8BitDo"]), (2, ["Arcade Player 2", BUDDY])])
 
+    def test_fresh_config_puts_virtualglove_on_player_one_only_when_installed(self):
+        pad, buddy = source("8BitDo", "a" * 16), source(BUDDY, "c" * 16)
+        self.assertIsNone(proposed_config(None, "retropie", [pad, buddy])["virtualglove_player"])
+        config = proposed_config(None, "retropie", [pad, buddy], virtualglove=True)
+        self.assertEqual(config["virtualglove_player"], 1)
+        self.assertEqual([(item["player"], [entry["name"] for entry in item["sources"]])
+                          for item in config["players"]], [(1, ["8BitDo"]), (2, [BUDDY])])
+
     def test_existing_router_keeps_all_assignments_and_is_idempotent(self):
         p1, p2, buddy = (source("8BitDo", "a" * 16),
                          source("Arcade Player 2", "b" * 16), source(BUDDY, "c" * 16))

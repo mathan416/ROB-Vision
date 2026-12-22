@@ -43,8 +43,19 @@ def source_file(platform: str) -> Path:
     raise ValueError("Unsupported Controller Router console.")
 
 
-def proposed_config(current: dict | None, platform: str, candidates: list[dict]) -> dict:
-    """Keep existing assignments, or seed known frontend controllers once."""
+def virtualglove_installed(platform: str) -> bool:
+    """Return whether VirtualGlove's RetroPie receiver is installed beside R.O.B. Vision."""
+    # On Batocera and Recalbox, VirtualGlove always creates the Router config itself.
+    return platform == "retropie" and Path("/etc/virtualglove/launcher.json").is_file()
+
+
+def proposed_config(current: dict | None, platform: str, candidates: list[dict],
+                    virtualglove: bool = False) -> dict:
+    """Keep existing assignments, or seed known frontend controllers once.
+
+    VirtualGlove starts on Player 1 when it is installed. Without it, Player 1
+    is left to the console's own pad instead of an output nothing drives.
+    """
     if current is not None and current["platform"] != platform:
         raise ValueError("The installed Controller Router belongs to another platform.")
     if current is None:
@@ -54,7 +65,8 @@ def proposed_config(current: dict | None, platform: str, candidates: list[dict])
         for number, item in enumerate(physical[:4], 1):
             players.append({"player": number, "sources": [router._saved_source(item)]})
         current = {"format": router.FORMAT, "platform": platform,
-                   "players": players, "virtualglove_player": None,
+                   "players": players,
+                   "virtualglove_player": router.VIRTUALGLOVE_PLAYER if virtualglove else None,
                    "physical_scope": "nes"}
     else:
         current = copy.deepcopy(current)
@@ -122,7 +134,7 @@ def ensure(platform: str, *, config_path: Path | None = None,
     if platform == "batocera" and Path(
             "/userdata/system/virtualglove/src/virtualglove/controller_router.py").is_file():
         ensure_buddy_frontend_mapping(es, next(item for item in candidates if item["name"] == BUDDY))
-    updated = proposed_config(current, platform, candidates)
+    updated = proposed_config(current, platform, candidates, virtualglove_installed(platform))
     if updated == current:
         return False
     if subprocess.run(["pgrep", "-x", "retroarch"], stdout=subprocess.DEVNULL).returncode == 0:
